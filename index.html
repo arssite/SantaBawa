@@ -133,6 +133,11 @@ button,a{font:inherit}
 .uc-enter{animation:ucIn .45s both}
 @keyframes ucIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
 
+.showall{display:block;margin:18px auto 0;border:1px solid var(--line);background:rgba(242,207,131,.06);color:var(--gold);border-radius:999px;padding:11px 24px;font-size:.84rem;font-weight:700;cursor:pointer;transition:all .25s}
+.showall:hover{background:var(--gold);color:#13211e;transform:translateY(-2px)}
+.showall small{display:block;font-weight:400;font-size:.68rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-top:3px}
+.showall:hover small{color:#2d4038}
+
 /* ---------- misc ---------- */
 .note{margin:40px auto 0;max-width:650px;text-align:center;color:var(--muted);font-size:.85rem;line-height:1.8;border-top:1px solid var(--line);padding-top:24px}
 .note strong{color:var(--gold)}
@@ -161,9 +166,14 @@ footer{text-align:center;margin-top:36px;color:#829995;font-size:.78rem;line-hei
 40%{top:20%;transform:rotate(2deg) scale(1.04)}
 62%{top:26%;transform:rotate(-1deg) scale(1)}
 100%{left:118%;top:16%;transform:rotate(-8deg) scale(.6);opacity:0}}
-.hoho{position:absolute;left:50%;top:14%;transform:translateX(-50%) scale(.4);opacity:0;font-family:Georgia,serif;font-size:clamp(1.3rem,5vw,2.4rem);color:var(--gold);text-shadow:0 0 24px rgba(242,207,131,.5);letter-spacing:.06em;animation:hohoIn .4s 1.25s forwards,hohoOut .5s 2.5s forwards}
-@keyframes hohoIn{to{opacity:1;transform:translateX(-50%) scale(1)}}
-@keyframes hohoOut{to{opacity:0;transform:translateX(-50%) translateY(-18px) scale(.9)}}
+.hoho{position:absolute;left:50%;top:13%;width:100%;transform:translateX(-50%);opacity:0;font-family:Georgia,serif;font-size:clamp(1.45rem,6.2vw,2.4rem);color:var(--gold);text-shadow:0 2px 10px #04131a,0 0 26px rgba(242,207,131,.65);letter-spacing:.06em;white-space:nowrap;will-change:transform,opacity;animation:hohoLoop 1s .5s infinite both}
+@keyframes hohoLoop{
+0%{opacity:0;transform:translateX(-50%) translateY(8px) scale(.5)}
+12%{opacity:1;transform:translateX(-50%) translateY(0) scale(1.14)}
+20%{transform:translateX(-50%) translateY(0) scale(1)}
+62%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+78%{opacity:0;transform:translateX(-50%) translateY(-14px) scale(.9)}
+100%{opacity:0;transform:translateX(-50%) translateY(8px) scale(.5)}}
 .gift{position:absolute;left:50%;top:22%;margin-left:-22px;font-size:2.6rem;opacity:0;filter:drop-shadow(0 8px 16px rgba(0,0,0,.5));animation:giftDrop 1.15s 1.75s cubic-bezier(.45,0,.55,1) forwards,giftPop .5s 2.9s forwards}
 @keyframes giftDrop{0%{opacity:0;top:20%;transform:rotate(0) scale(.6)}
 15%{opacity:1}
@@ -206,7 +216,14 @@ footer{text-align:center;margin-top:36px;color:#829995;font-size:.78rem;line-hei
   .site{padding:20px 16px 42px}.hero{padding:42px 5px 28px}
   .tabs{grid-template-columns:1fr}.tab{min-height:150px}
   .tree{margin:18px auto}.lights{letter-spacing:.65rem}.intro p{font-size:.92rem}
-  .uc-grid{grid-template-columns:1fr}
+  .uc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .uc{padding:11px 10px 12px}
+  .uc .n{position:static;display:grid;width:21px;height:21px;margin-bottom:7px;font-size:.62rem}
+  .uc h4{font-size:.8rem;line-height:1.3}
+  .uc p{font-size:.71rem;line-height:1.45}
+  .uc .cat{display:none}
+  .chip{padding:7px 12px;font-size:.73rem}
+  .counter{gap:22px}
   .steps{padding-left:40px}.step .dot{left:-40px;width:30px;height:30px;font-size:.72rem}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
@@ -380,6 +397,7 @@ footer{text-align:center;margin-top:36px;color:#829995;font-size:.78rem;line-hei
   </div>
 
   <div class="uc-grid reveal" id="ucGrid"></div>
+  <button class="showall" id="showAll" type="button">Show all 35<small>or filter by time of day above</small></button>
 
   <div class="quote reveal">"Sabka bhala ho, sabka sahi ho, apna bhi lekin sabse sahi ho…"<span>— the middle corner desk philosophy</span></div>
 
@@ -395,6 +413,8 @@ var stage=document.getElementById('santaStage');
 var inner=document.getElementById('introInner');
 var poly=document.getElementById('polaroid');
 var timers=[];
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+document.body.style.overflow='hidden';
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function revealIntro(){
@@ -414,6 +434,7 @@ function closeIntro(){
   revealIntro();endSanta();
   intro.classList.add('hide');
   document.body.style.overflow='';
+  window.scrollTo(0,0);
 }
 document.getElementById('enter').addEventListener('click',closeIntro);
 document.getElementById('skip').addEventListener('click',function(){
@@ -483,20 +504,47 @@ DATA.forEach(function(d){
   grid.appendChild(el);
 });
 
-/* ---------- filter chips ---------- */
+/* ---------- filter chips + show more ---------- */
+var cards=Array.prototype.slice.call(grid.querySelectorAll('.uc'));
+var showBtn=document.getElementById('showAll');
+var LIMIT=8,expanded=false,curCat='all';
+
+function render(animate){
+  var matches=cards.filter(function(c){return curCat==='all'||c.getAttribute('data-cat')===curCat});
+  var limit=(curCat==='all'&&!expanded)?LIMIT:matches.length;
+  cards.forEach(function(c){c.classList.add('hidden')});
+  matches.slice(0,limit).forEach(function(c,ix){
+    c.classList.remove('hidden');
+    if(animate){c.classList.remove('uc-enter');void c.offsetWidth;
+      c.style.animationDelay=Math.min(ix,14)*22+'ms';c.classList.add('uc-enter');}
+  });
+  if(curCat==='all'&&matches.length>LIMIT){
+    showBtn.style.display='';
+    showBtn.innerHTML=expanded
+      ? 'Show fewer<small>back to the first 8</small>'
+      : 'Show all 35<small>or filter by time of day above</small>';
+  }else{showBtn.style.display='none'}
+}
+
 document.getElementById('chips').addEventListener('click',function(e){
   var b=e.target.closest('.chip');if(!b)return;
   document.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on')});
   b.classList.add('on');
-  var cat=b.getAttribute('data-cat');
-  var i=0;
-  grid.querySelectorAll('.uc').forEach(function(card){
-    var show=(cat==='all'||card.getAttribute('data-cat')===cat);
-    card.classList.toggle('hidden',!show);
-    card.classList.remove('uc-enter');
-    if(show){void card.offsetWidth;card.style.animationDelay=(i*22)+'ms';card.classList.add('uc-enter');i++;}
-  });
+  curCat=b.getAttribute('data-cat');
+  expanded=false;
+  render(true);
 });
+
+showBtn.addEventListener('click',function(){
+  expanded=!expanded;
+  render(true);
+  if(!expanded){
+    var t=document.getElementById('usecases');
+    if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+});
+
+render(false);
 
 /* ---------- reveal on scroll ---------- */
 var io=new IntersectionObserver(function(entries){
