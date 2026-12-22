@@ -176,28 +176,25 @@ footer{text-align:center;margin-top:36px;color:#829995;font-size:.78rem;line-hei
 .burst.b3{border-color:var(--red);animation-delay:3.15s}
 @keyframes burstOut{0%{opacity:.95;transform:scale(.5)}100%{opacity:0;transform:scale(14)}}
 
-/* ---------- POLAROID ---------- */
+/* ---------- POLAROID (photo is already a polaroid: show it whole) ---------- */
 .intro-inner{opacity:0;transition:opacity .8s ease}
 .intro-inner.show{opacity:1}
-.polaroid{position:relative;display:inline-block;width:clamp(150px,42vw,196px);padding:12px 12px 48px;margin:6px auto 14px;background:linear-gradient(170deg,#fffaf0,#efe4d0);border-radius:4px;box-shadow:0 22px 48px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.08);transform:rotate(-4deg) scale(.4);opacity:0;transition:transform .8s cubic-bezier(.2,1.5,.4,1),opacity .6s}
-.polaroid.pop{opacity:1;transform:rotate(-4deg) scale(1);animation:swing 5.5s 1.2s ease-in-out infinite}
-@keyframes swing{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(1.5deg)}}
-.polaroid::before{content:"";position:absolute;top:-13px;left:50%;width:76px;height:26px;margin-left:-38px;background:rgba(242,207,131,.42);border:1px solid rgba(255,255,255,.3);transform:rotate(-3deg);box-shadow:0 2px 6px rgba(0,0,0,.25)}
-.polaroid .shot{position:relative;width:100%;aspect-ratio:1/1;overflow:hidden;background:#10252a;display:grid;place-items:center;font-size:2.6rem}
-.polaroid .shot img{width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.75) contrast(.75) brightness(.55);opacity:0;transition:filter 2.4s ease .35s,opacity 1s ease}
-.polaroid.pop .shot img{opacity:1;filter:sepia(0) contrast(1) brightness(1)}
-.polaroid .shot::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);transform:translateX(-120%);transition:transform 1.4s ease .9s}
-.polaroid.pop .shot::after{transform:translateX(120%)}
-.polaroid .cap{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-family:'Segoe Script','Bradley Hand',Georgia,cursive;color:#2c3b36;font-size:.88rem;line-height:1.35}
-.polaroid .cap small{display:block;font-family:Inter,sans-serif;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;color:#6c7d75;margin-top:3px}
+.polaroid{position:relative;display:block;width:clamp(168px,46vw,225px);margin:6px auto 16px;border:0;padding:0;background:none;opacity:0;transform:rotate(-4deg) scale(.35);transition:transform .85s cubic-bezier(.2,1.5,.4,1),opacity .6s;filter:drop-shadow(0 22px 46px rgba(0,0,0,.6))}
+.polaroid.pop{opacity:1;transform:rotate(-4deg) scale(1);animation:swing 5.5s 1.3s ease-in-out infinite}
+@keyframes swing{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(1.6deg)}}
+.polaroid .shot{position:relative;overflow:hidden;border-radius:4px;line-height:0}
+.polaroid .shot img{width:100%;height:auto;display:block;opacity:0;filter:sepia(.8) contrast(.7) brightness(.5);transition:filter 2.4s ease .35s,opacity 1s ease}
+.polaroid.pop .shot img{opacity:1;filter:none}
+.polaroid .shot::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 40%,rgba(255,255,255,.38) 50%,transparent 60%);transform:translateX(-130%);transition:transform 1.5s ease .9s;pointer-events:none}
+.polaroid.pop .shot::after{transform:translateX(130%)}
+.polaroid .fallback{display:grid;place-items:center;aspect-ratio:3/4;background:#10252a;font-size:2.6rem;border-radius:4px}
 .polaroid:hover{animation-play-state:paused}
 
 /* small polaroid in hero */
-.hero-polaroid{width:118px;padding:9px 9px 34px;margin:0 auto 14px;display:block;transform:rotate(-5deg);opacity:1;transition:transform .4s}
-.hero-polaroid:hover{transform:rotate(0) scale(1.07)}
+.hero-polaroid{width:132px;margin:0 auto 16px;opacity:1;transform:rotate(-5deg) scale(1);transition:transform .4s;animation:none}
+.hero-polaroid:hover{transform:rotate(0) scale(1.08)}
 .hero-polaroid .shot img{opacity:1;filter:none}
-.hero-polaroid .cap{bottom:9px;font-size:.72rem}
-.hero-polaroid::before{width:54px;height:20px;margin-left:-27px;top:-10px}
+.hero-polaroid .shot::after{display:none}
 
 @keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
 @keyframes sway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
@@ -235,9 +232,8 @@ footer{text-align:center;margin-top:36px;color:#829995;font-size:.78rem;line-hei
   <div class="intro-inner" id="introInner">
     <div class="eyebrow">A little festive transmission from Anmol</div>
     <figure class="polaroid" id="polaroid">
-      <div class="shot"><img src="anmol.png" alt="Anmol R. Srivastava" onerror="this.style.display='none';this.parentNode.textContent='🧑‍💻'"></div>
-      <figcaption class="cap">Anmol · Christmas 2026<small>Middle corner desk</small></figcaption>
-    </figure>
+      <div class="shot"><img src="anmol.jpg" alt="Anmol R. Srivastava dressed as Santa Claus, in a polaroid frame" onerror="this.style.display='none';this.parentNode.className='fallback';this.parentNode.textContent='🎅'"></div>
+      </figure>
     <h1>MERRY<br>CHRISTMAS!</h1>
     <h2>Hey! Hi, Fellow Earthling! 👽</h2>
     <p>You've just unlocked a little Christmas surprise from Anmol.</p>
@@ -251,9 +247,8 @@ footer{text-align:center;margin-top:36px;color:#829995;font-size:.78rem;line-hei
     <h1>Tap &amp; <span class="strike">Pay</span> Share!</h1>
     <p> One tiny NFC sticker, a few interesting links, and a whole lot of festive curiosity. The only thing this tag takes from you is a tap.</p>
     <figure class="polaroid hero-polaroid pop">
-      <div class="shot"><img src="anmol.png" alt="Anmol R. Srivastava" onerror="this.style.display='none';this.parentNode.textContent='🧑‍💻'"></div>
-      <figcaption class="cap">from Anmol<small>desk #middle</small></figcaption>
-    </figure>
+      <div class="shot"><img src="anmol.jpg" alt="Anmol R. Srivastava dressed as Santa Claus, in a polaroid frame" onerror="this.style.display='none';this.parentNode.className='fallback';this.parentNode.textContent='🎅'"></div>
+      </figure>
     <div class="signature"><strong>ANMOL R. SRIVASTAVA</strong><br>DATA SCIENTIST · Your friendly neighbourhood tech guy from the middle corner desk!</div>
   </header>
 
